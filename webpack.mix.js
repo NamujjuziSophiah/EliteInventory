@@ -15,3 +15,33 @@ mix.js('resources/js/app.js', 'public/js')
     .postCss('resources/css/app.css', 'public/css', [
         //
     ]);
+
+mix.override(config => {
+    const devServer = config.devServer;
+
+    if (!devServer || !devServer.onBeforeSetupMiddleware) {
+        return config;
+    }
+
+    delete devServer.onBeforeSetupMiddleware;
+
+    devServer.server = devServer.https ? 'https' : 'http';
+    delete devServer.https;
+
+    const setupMiddlewares = devServer.setupMiddlewares;
+    devServer.setupMiddlewares = (middlewares, server) => {
+        middlewares.unshift({
+            name: 'mix-hmr-url-normalization',
+            middleware(request, _, next) {
+                request.url = request.url.replace(/^\/\//, '/');
+                next();
+            }
+        });
+
+        return setupMiddlewares
+            ? setupMiddlewares(middlewares, server)
+            : middlewares;
+    };
+
+    return config;
+});
