@@ -10,28 +10,28 @@ Quick start (Windows PowerShell)
 composer install
 ```
 
-2. Install NPM dependencies and build (optional — front-end uses CDN by default)
+ Install NPM dependencies and build (optional — front-end uses CDN by default)
 
 ```powershell
 npm install
 npm run dev
 ```
 
-3. Configure .env — update DB settings. The project currently uses MySQL settings in `.env`.
+1. Configure .env — update DB settings. The project currently uses MySQL settings in `.env`.
 
-4. Generate an application key (if not present)
+ Generate an application key (if not present)
 
 ```powershell
 php artisan key:generate
 ```
 
-5. Run migrations
+5 Run migrations
 
 ```powershell
 php artisan migrate
 ```
 
-6. Run tests
+Run tests
 
 ```powershell
 php artisan test

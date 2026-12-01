@@ -3,6 +3,19 @@
 
 define('LARAVEL_START', microtime(true));
 
+// Suppress deprecation notices from older dependencies when running locally.
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+ini_set('display_errors', '0');
+
+// Also install a lightweight error handler to ignore deprecation messages
+// that may be emitted before frameworks register their own handlers.
+set_error_handler(function (int $severity, string $message, string $file, int $line) {
+    if ($severity & (E_DEPRECATED | E_USER_DEPRECATED)) {
+        return true; // handled (suppress)
+    }
+    return false; // let PHP handle other errors
+}, E_ALL);
+
 /*
 |--------------------------------------------------------------------------
 | Register The Auto Loader
