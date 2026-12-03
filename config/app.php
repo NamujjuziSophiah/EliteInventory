@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Elites Retail InventoryManagement System'),
+    'name' => env('APP_NAME', 'Elite Retail Management'),
 
     /*
     |--------------------------------------------------------------------------

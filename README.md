@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-1. Configure `.env` for local development. Laravel reads `.env`, not files named `.env.production` or `.env .production`. For production, set environment variables in the host panel or deploy a protected `.env` file using the database hostname supplied by the host. Never commit `.env`; keep `.env.example` as the template.
+1. Configure `.env` for local development. Set `APP_NAME="Elite Retail Management"` to brand the browser title. Laravel reads `.env`, not files named `.env.production` or `.env .production`. For production, set environment variables in the host panel or deploy a protected `.env` file using the database hostname supplied by the host. Never commit `.env`; keep `.env.example` as the template.
 
  Generate an application key (if not present)
 
