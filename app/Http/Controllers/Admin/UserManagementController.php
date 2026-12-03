@@ -43,13 +43,13 @@ class UserManagementController extends Controller
         return redirect()->route('admin.users.index')->with('status', 'User created.');
     }
 
-    public function edit($id)
+    public function edit(int $id)
     {
         $user = $this->businessUsers()->withTrashed()->findOrFail($id);
         return view('admin.users.edit', compact('user'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, int $id)
     {
         $user = $this->businessUsers()->withTrashed()->findOrFail($id);
 
@@ -78,7 +78,7 @@ class UserManagementController extends Controller
         return redirect()->route('admin.users.index')->with('status', 'User updated.');
     }
 
-    public function restore($id)
+    public function restore(int $id)
     {
         $user = $this->businessUsers()->withTrashed()->findOrFail($id);
         if (! $user->trashed()) {
@@ -110,7 +110,7 @@ class UserManagementController extends Controller
         return redirect()->route('admin.users.index')->with('status', "$restored user(s) restored.");
     }
 
-    public function destroy($id)
+    public function destroy(int $id)
     {
         $user = $this->businessUsers()->findOrFail($id);
         // soft delete so DB unique constraints remain meaningful
