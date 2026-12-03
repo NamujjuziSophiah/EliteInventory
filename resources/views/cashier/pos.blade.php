@@ -79,14 +79,14 @@
 <div class="col-md-3">
 <div class="card card-modern p-3">
 <div class="text-muted small">Today's Sales</div>
-<div class="display-6">{{ format_currency($salesTotal ?? 0) }}</div>
+<div id="todaySalesTotal" class="display-6" data-value="{{ $salesTotal ?? 0 }}">{{ format_currency($salesTotal ?? 0) }}</div>
 </div>
 </div>
 
 <div class="col-md-3">
 <div class="card card-modern p-3">
 <div class="text-muted small">Transactions</div>
-<div class="display-6">{{ $salesCount ?? 0 }}</div>
+<div id="todaySalesCount" class="display-6" data-value="{{ $salesCount ?? 0 }}">{{ $salesCount ?? 0 }}</div>
 </div>
 </div>
 

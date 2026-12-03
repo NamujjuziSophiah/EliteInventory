@@ -358,12 +358,19 @@ class POSController extends Controller
 
             DB::commit();
 
-            $receiptUrl = route('cashier.sales.show', ['id' => $sale->id]);
-            return response()->json(['success' => true, 'sale_id' => $sale->id, 'receipt_url' => $receiptUrl]);
+            $receiptUrl = route('cashier.sales.show', ['id' => $sale->id], false);
+            return response()->json([
+                'success' => true,
+                'sale_id' => $sale->id,
+                'sale_total' => $total,
+                'receipt_url' => $receiptUrl,
+            ]);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Checkout failed', ['message' => $e->getMessage()]);
-            return response()->json(['error' => 'Checkout failed', 'message' => $e->getMessage()], 500);
+            Log::error('Checkout failed', ['exception' => $e, 'user_id' => auth()->id()]);
+            return response()->json([
+                'error' => 'Checkout failed. Please try again. If the problem continues, contact your administrator.',
+            ], 500);
         }
     }
 

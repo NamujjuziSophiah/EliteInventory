@@ -250,6 +250,7 @@
         // checkout
         const checkoutBtn = document.getElementById('checkoutBtn');
         if (checkoutBtn) checkoutBtn.addEventListener('click', async function () {
+            if (checkoutBtn.disabled) return;
             if (cart.length === 0) return alert('Cart is empty');
             const discount = parseFloat(document.getElementById('cartDiscount')?.value || 0) || 0;
             let payment = document.getElementById('paymentMethod').value || 'cash';
@@ -259,31 +260,58 @@
             else customerId = document.getElementById('customerSelect').value || null;
             const payload = { cart, payment, discount }; if (customerId) payload.customer_id = parseInt(customerId, 10);
             if (window.__payment_parts && Array.isArray(window.__payment_parts) && window.__payment_parts.length) payload.payment_parts = window.__payment_parts;
+            checkoutBtn.disabled = true;
             try {
-                const res = await fetch('/cashier/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken }, body: JSON.stringify(payload) });
-                const data = await res.json();
-                if (data.success) {
-                    if (data.sale_id) {
-                        try {
-                            const r = await fetch('/cashier/sales/' + data.sale_id, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-                            const html = await r.text(); showReceiptModal(html);
-                        } catch (e) { try { window.open('/cashier/sales/' + data.sale_id, '_blank'); } catch (_) { } }
-                    }
-                    alert('Sale complete, id: ' + data.sale_id);
-                    cart = [];
-                    const discEl = document.getElementById('cartDiscount'); if (discEl) discEl.value = '';
-                    renderCart();
-                    const sr = document.getElementById('searchResults'); if (sr) sr.innerHTML = '';
-                    const bc = document.getElementById('barcode'); if (bc) bc.value = '';
-                    if (payment === 'credit' && customerId) {
-                        fetch('/cashier/credits/' + customerId).then(r => r.json()).then(d => {
-                            try { if (d.balance !== undefined) document.getElementById('customerBalance').innerText = 'Balance: ' + parseFloat(d.balance || 0).toFixed(2); if (d.credit_limit !== undefined) document.getElementById('customerLimit').innerText = 'Credit limit: ' + (d.credit_limit === null ? 'n/a' : parseFloat(d.credit_limit).toFixed(2)); if (Array.isArray(d.credits)) document.getElementById('customerCredits').innerText = 'Open credits: ' + d.credits.length; } catch (e) { }
-                        }).catch(() => { });
-                    }
-                } else {
-                    alert('Checkout failed: ' + (data.error || data.message || JSON.stringify(data)));
+                const res = await fetch('/cashier/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken }, body: JSON.stringify(payload) });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data || !data.success) {
+                    const validationError = data?.errors ? Object.values(data.errors).flat().find(Boolean) : null;
+                    throw new Error(validationError || data?.error || data?.message || `Checkout failed (HTTP ${res.status}).`);
                 }
-            } catch (e) { console.error(e); alert('Checkout request failed'); }
+
+                const totalEl = document.getElementById('todaySalesTotal');
+                const countEl = document.getElementById('todaySalesCount');
+                if (totalEl && Number.isFinite(Number(data.sale_total))) {
+                    const updatedTotal = Number(totalEl.dataset.value || 0) + Number(data.sale_total);
+                    totalEl.dataset.value = updatedTotal.toFixed(2);
+                    totalEl.innerText = formatCurrencySafe(updatedTotal);
+                }
+                if (countEl) {
+                    const updatedCount = Number(countEl.dataset.value || 0) + 1;
+                    countEl.dataset.value = String(updatedCount);
+                    countEl.innerText = String(updatedCount);
+                }
+
+                let receiptLoadFailed = false;
+                if (data.receipt_url) {
+                    try {
+                        const receiptResponse = await fetch(data.receipt_url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } });
+                        if (!receiptResponse.ok) throw new Error(`Receipt request failed (HTTP ${receiptResponse.status}).`);
+                        const html = await receiptResponse.text();
+                        if (!html.trim()) throw new Error('The receipt response was empty.');
+                        showReceiptModal(html);
+                    } catch (e) {
+                        console.error('Sale saved, but receipt could not be loaded:', e);
+                        receiptLoadFailed = true;
+                    }
+                }
+                alert('Sale complete, id: ' + data.sale_id + (receiptLoadFailed ? '. The receipt could not be loaded; reprint it from Sales History.' : ''));
+                cart = [];
+                const discEl = document.getElementById('cartDiscount'); if (discEl) discEl.value = '';
+                renderCart();
+                const sr = document.getElementById('searchResults'); if (sr) sr.innerHTML = '';
+                const bc = document.getElementById('barcode'); if (bc) bc.value = '';
+                if (payment === 'credit' && customerId) {
+                    fetch('/cashier/credits/' + customerId).then(r => r.json()).then(d => {
+                        try { if (d.balance !== undefined) document.getElementById('customerBalance').innerText = 'Balance: ' + parseFloat(d.balance || 0).toFixed(2); if (d.credit_limit !== undefined) document.getElementById('customerLimit').innerText = 'Credit limit: ' + (d.credit_limit === null ? 'n/a' : parseFloat(d.credit_limit).toFixed(2)); if (Array.isArray(d.credits)) document.getElementById('customerCredits').innerText = 'Open credits: ' + d.credits.length; } catch (e) { }
+                    }).catch(() => { });
+                }
+            } catch (e) {
+                console.error('Checkout request failed:', e);
+                alert((e.message || 'Checkout request failed.') + ' Check Sales History before retrying in case the sale was saved.');
+            } finally {
+                checkoutBtn.disabled = false;
+            }
         });
 
         // customer selection change
@@ -312,7 +340,33 @@
         </div>`;
         if (!document.getElementById('receiptModal')) { const div = document.createElement('div'); div.innerHTML = receiptModalHtml; document.body.appendChild(div); }
         const receiptModalEl = document.getElementById('receiptModal'); const bsReceiptModal = (receiptModalEl ? new bootstrap.Modal(receiptModalEl) : null);
-        function showReceiptModal(html) { if (!receiptModalEl) return; document.getElementById('receiptModalBody').innerHTML = html; if (bsReceiptModal) bsReceiptModal.show(); const printBtn = document.getElementById('printReceiptBtn'); if (printBtn) printBtn.onclick = function () { const content = document.getElementById('receiptModalBody').innerHTML; const w = window.open('', '_blank'); w.document.open(); w.document.write('<html><head><title>Receipt</title>'); w.document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">'); w.document.write('</head><body>'); w.document.write(content); w.document.write('</body></html>'); w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch (e) { } }, 300); }; }
+        function showReceiptModal(html) {
+            if (!receiptModalEl) return;
+            document.getElementById('receiptModalBody').innerHTML = html;
+            if (bsReceiptModal) bsReceiptModal.show();
+            const printBtn = document.getElementById('printReceiptBtn');
+            if (printBtn) printBtn.onclick = function () {
+                const w = window.open('', '_blank');
+                if (!w) {
+                    alert('Your browser blocked the print window. Allow pop-ups for this site, then try printing again.');
+                    return;
+                }
+                try {
+                    w.onload = function () { w.focus(); w.print(); };
+                    w.document.open();
+                    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Receipt</title>');
+                    w.document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">');
+                    w.document.write('</head><body>');
+                    w.document.write(document.getElementById('receiptModalBody').innerHTML);
+                    w.document.write('</body></html>');
+                    w.document.close();
+                } catch (e) {
+                    console.error('Receipt printing failed:', e);
+                    w.close();
+                    alert('The receipt could not be printed. Please use Sales History to open and print it again.');
+                }
+            };
+        }
 
         // initial render
         renderCart();

@@ -28,7 +28,9 @@ class PosCheckoutTest extends TestCase
         ];
 
         $response = $this->actingAs($user)->postJson('/cashier/checkout', ['cart' => $cart, 'payment' => 'cash']);
-        $response->assertStatus(200)->assertJson(['success' => true]);
+        $response->assertStatus(200)
+            ->assertJson(['success' => true, 'sale_total' => 200])
+            ->assertJsonPath('receipt_url', '/cashier/sales/' . $response->json('sale_id'));
 
         $this->assertDatabaseHas('sales', ['total' => 200]);
         $this->assertDatabaseHas('sale_items', ['product_id' => $product->id, 'qty' => 2]);
