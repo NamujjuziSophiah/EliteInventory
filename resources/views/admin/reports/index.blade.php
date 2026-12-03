@@ -148,30 +148,63 @@ const SERIES_URL = "{{ route('admin.reports.series') }}";
         const fd = new FormData(form);
         const params = new URLSearchParams(fd);
 
-        try {
-            const res = await fetch(seriesUrl + '?' + params.toString(), {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
+                try {
+                const res = await fetch(seriesUrl + '?' + params.toString(), {
+                    // ensure session cookies are sent so the backend can authenticate
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+
+                // If the server indicates we are not authenticated/authorized,
+                // redirect the user to the login page so they can re-authenticate.
+                if (res.status === 401 || res.status === 403) {
+                    window.location = "{{ route('login') }}";
+                    return;
                 }
-            });
 
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const json = await res.json();
+                if (!res.ok) {
+                    const text = await res.text().catch(() => '');
+                    throw new Error('HTTP ' + res.status + (text ? ': ' + text : ''));
+                }
 
-            chart.data.labels = json.labels || [];
-            chart.data.datasets[0].data = json.values || [];
-            chart.update();
+                // Ensure we actually received JSON (protect against HTML redirects/login pages)
+                const ct = (res.headers.get('Content-Type') || '');
+                if (!ct.includes('application/json')) {
+                    const text = await res.text().catch(() => '');
+                    throw new Error('Unexpected content-type: ' + ct + (text ? ': ' + text.slice(0,200) : ''));
+                }
 
-            document.querySelectorAll('.js-export-form input[name="date_from"]')
-                .forEach(function(i) { i.value = fd.get('date_from') || ''; });
+                const json = await res.json();
 
-            document.querySelectorAll('.js-export-form input[name="date_to"]')
-                .forEach(function(i) { i.value = fd.get('date_to') || ''; });
-        } catch (err) {
-            console.error(err);
-            alert('Could not load chart data.');
-        }
+                chart.data.labels = json.labels || [];
+                chart.data.datasets[0].data = json.values || [];
+                chart.update();
+
+                document.querySelectorAll('.js-export-form input[name="date_from"]')
+                    .forEach(function(i) { i.value = fd.get('date_from') || ''; });
+
+                document.querySelectorAll('.js-export-form input[name="date_to"]')
+                    .forEach(function(i) { i.value = fd.get('date_to') || ''; });
+
+                const prev = document.getElementById('chart-error-msg');
+                if (prev) prev.remove();
+
+            } catch (err) {
+                console.error('Could not load chart series:', err);
+                let msg = document.getElementById('chart-error-msg');
+                if (!msg) {
+                    msg = document.createElement('div');
+                    msg.id = 'chart-error-msg';
+                    msg.className = 'alert alert-warning mt-2';
+                    msg.textContent = 'Could not load chart data. See browser console for details.';
+                    form.parentNode.insertBefore(msg, form.nextSibling);
+                } else {
+                    msg.textContent = 'Could not load chart data. See browser console for details.';
+                }
+            }
     });
 })();
 </script>
