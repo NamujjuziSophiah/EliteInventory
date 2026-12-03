@@ -25,7 +25,7 @@ npm run dev
 php artisan key:generate
 ```
 
-5. Run migrations. Existing records are assigned to an `Existing Business` workspace; new public registrations create a separate business and owner account.
+1. Run migrations. Existing records are assigned to an `Existing Business` workspace; new public registrations create a separate business and owner account.
 
 ```powershell
 php artisan migrate
@@ -37,7 +37,7 @@ Run tests
 php vendor\bin\phpunit
 ```
 
-### Seed local POS demo data
+## Seed local POS demo data
 
 This adds five demo products and three demo customers to one existing business workspace. It is restricted to local/testing environments and is safe to run again.
 
