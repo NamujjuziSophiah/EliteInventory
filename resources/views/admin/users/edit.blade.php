@@ -6,7 +6,10 @@
 
 @section('content')
 <div class="container py-4">
-    <h1>Edit User</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Edit User</h1>
+        <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">Back to Users</a>
+    </div>
 
     @if($errors->any())
         <div class="alert alert-danger">
