@@ -21,12 +21,16 @@
                 <form method="POST" action="{{ route('register') }}">
                     @csrf
                     <div class="mb-3">
+                        <label for="business_name" class="form-label">Business name</label>
+                        <input id="business_name" name="business_name" class="form-control" value="{{ old('business_name') }}" required aria-label="Business name">
+                    </div>
+                    <div class="mb-3">
                         <label for="name" class="form-label">Name</label>
-                        <input id="name" name="name" class="form-control" required aria-label="Full name">
+                        <input id="name" name="name" class="form-control" value="{{ old('name') }}" required aria-label="Full name">
                     </div>
                         <div class="mb-3">
                             <label for="email" class="form-label">Email</label>
-                            <input id="email" name="email" type="email" class="form-control" required aria-label="Email address">
+                            <input id="email" name="email" type="email" class="form-control" value="{{ old('email') }}" required aria-label="Email address">
                         </div>
                         <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
@@ -36,16 +40,6 @@
                             <label for="password_confirmation" class="form-label">Confirm Password</label>
                             <input id="password_confirmation" name="password_confirmation" type="password" class="form-control" required aria-label="Confirm password">
                         </div>
-
-                    <div class="mb-3">
-                        <label for="roleSelect" class="form-label">Role</label>
-                        <select id="roleSelect" name="role" class="form-select" required aria-label="User role">
-                            <option value="admin">Admin</option>
-                            <option value="manager">Manager</option>
-                            <option value="cashier">Cashier</option>
-                        </select>
-                        <div id="roleHelp" class="form-text">Roles are single-user; unavailable roles will be disabled.</div>
-                    </div>
 
                     <div class="d-flex justify-content-between align-items-center">
                         <button type="submit" class="btn btn-primary">Register</button>
@@ -57,23 +51,4 @@
     </div>
 </div>
 
-@push('scripts')
-<script>
-    // Disable roles that are already taken
-    (async function(){
-        try{
-            const res = await fetch('/roles/taken');
-            const data = await res.json();
-            const taken = data.taken || [];
-            const sel = document.getElementById('roleSelect');
-            for(const opt of sel.options){
-                if (taken.includes(opt.value)) {
-                    opt.disabled = true;
-                    opt.text += ' (taken)';
-                }
-            }
-        }catch(e){/* ignore */}
-    })();
-</script>
-@endpush
 @endsection

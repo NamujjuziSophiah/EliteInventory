@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Manager;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use App\Support\BusinessData;
 
 class ReportsController extends Controller
 {
@@ -13,7 +13,7 @@ class ReportsController extends Controller
         $from = $request->query('from', now()->startOfWeek()->toDateString());
         $to = $request->query('to', now()->toDateString());
 
-        $rows = DB::table('sales')
+        $rows = BusinessData::table('sales')
             ->whereBetween('created_at', [$from . ' 00:00:00', $to . ' 23:59:59'])
             ->orderBy('created_at')
             ->get();
@@ -26,7 +26,7 @@ class ReportsController extends Controller
         $from = $request->query('from', now()->startOfWeek()->toDateString());
         $to = $request->query('to', now()->toDateString());
 
-        $rows = DB::table('sales')
+        $rows = BusinessData::table('sales')
             ->whereBetween('created_at', [$from . ' 00:00:00', $to . ' 23:59:59'])
             ->orderBy('created_at')
             ->get();

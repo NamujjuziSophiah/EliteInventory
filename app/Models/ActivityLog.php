@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\BelongsToBusiness;
 
 class ActivityLog extends Model
 {
+    use BelongsToBusiness;
     protected $table = 'activity_logs';
     protected $guarded = [];
     protected $casts = [

@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Support\Facades\Gate;
 use App\Models\Sale;
 use App\Models\Purchase;
+use App\Support\BusinessData;
 
 class ReportsController extends Controller
 {
@@ -54,11 +54,11 @@ class ReportsController extends Controller
 
             $labels[] = $dayStart->toDateString();
 
-            $totalSales = (float) DB::table('sales')
+            $totalSales = (float) BusinessData::table('sales')
                 ->whereBetween('created_at', [$dayStart, $dayEnd])
                 ->sum('total');
 
-            $totalCost = (float) DB::table('sale_items as si')
+            $totalCost = (float) BusinessData::table('sale_items as si')
                 ->leftJoin('products as p', 'p.id', 'si.product_id')
                 ->leftJoin('sales as s', 's.id', 'si.sale_id')
                 ->whereBetween('s.created_at', [$dayStart, $dayEnd])
@@ -108,7 +108,7 @@ class ReportsController extends Controller
         }
 
         // One grouped query: group by date(s.created_at)
-        $rows = DB::table('sales as s')
+        $rows = BusinessData::table('sales as s')
             ->leftJoin('sale_items as si', 'si.sale_id', 's.id')
             ->leftJoin('products as p', 'p.id', 'si.product_id')
             ->whereBetween('s.created_at', [$from->toDateTimeString(), $to->toDateTimeString()])
@@ -150,7 +150,7 @@ class ReportsController extends Controller
             return response()->json(['error' => 'No sales table'], 400);
         }
 
-        $row = DB::table('sales as s')
+        $row = BusinessData::table('sales as s')
             ->leftJoin('sale_items as si', 'si.sale_id', 's.id')
             ->leftJoin('products as p', 'p.id', 'si.product_id')
             ->whereBetween('s.created_at', [$from, $to])
@@ -190,7 +190,7 @@ class ReportsController extends Controller
         // provide a simple listing view; the view can decide how to render
         $rows = [];
         if (Schema::hasTable('sales')) {
-            $rows = DB::table('sales')->latest()->limit(200)->get();
+            $rows = BusinessData::table('sales')->latest()->limit(200)->get();
         }
 
         return view('admin.reports.index', ['type' => 'sales', 'rows' => $rows]);
@@ -236,13 +236,13 @@ class ReportsController extends Controller
             $user = auth()->user();
             // Admins can see full listing; managers get a limited recent window for privacy/volume
             if ($user && ($user->role ?? null) === 'manager') {
-                $rows = DB::table('purchases')
+                $rows = BusinessData::table('purchases')
                     ->where('created_at', '>=', now()->subDays(90))
                     ->orderBy('created_at', 'desc')
                     ->limit(200)
                     ->get();
             } else {
-                $rows = DB::table('purchases')->latest()->limit(200)->get();
+                $rows = BusinessData::table('purchases')->latest()->limit(200)->get();
             }
         }
 

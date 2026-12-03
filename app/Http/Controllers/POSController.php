@@ -8,6 +8,7 @@ use App\Models\Sale;
 use App\Models\Product;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Log;
+use App\Support\BusinessData;
 
 class POSController extends Controller
 {
@@ -24,12 +25,12 @@ class POSController extends Controller
         $lowStock = [];
 
         if (Schema::hasTable('sales')) {
-            $query = DB::table('sales')->whereBetween('created_at', [$todayStart, $todayEnd]);
+            $query = BusinessData::table('sales')->whereBetween('created_at', [$todayStart, $todayEnd]);
             if (Schema::hasColumn('sales', 'user_id')) {
                 $query->where('user_id', $userId);
             }
             $salesCount = $query->count();
-            $salesTotal = (float) DB::table('sales')
+            $salesTotal = (float) BusinessData::table('sales')
                 ->whereBetween('created_at', [$todayStart, $todayEnd])
                 ->when(Schema::hasColumn('sales', 'user_id'), function ($q) use ($userId) { return $q->where('user_id', $userId); })
                 ->sum('total');
@@ -42,13 +43,13 @@ class POSController extends Controller
             elseif (Schema::hasColumn('products', 'qty')) $stockCol = 'qty';
 
             if ($stockCol) {
-                $lowStock = DB::table('products')->where($stockCol, '<=', 5)->limit(10)->get();
+                $lowStock = BusinessData::table('products')->where($stockCol, '<=', 5)->limit(10)->get();
             }
         }
 
         $customers = [];
         if (Schema::hasTable('customers')) {
-            $customers = DB::table('customers')->select('id','name','phone','credit_limit','balance')->limit(200)->get();
+            $customers = BusinessData::table('customers')->select('id','name','phone','credit_limit','balance')->limit(200)->get();
         }
 
         return view('cashier.pos', compact('salesCount','salesTotal','lowStock','customers'));
@@ -63,7 +64,7 @@ class POSController extends Controller
             return response()->json(['results' => []]);
         }
 
-        $query = DB::table('products');
+        $query = BusinessData::table('products');
         $query->where(function ($qr) use ($q) {
             $qr->where('name', 'like', '%'.$q.'%')
                ->orWhere('sku', 'like', '%'.$q.'%')
@@ -107,19 +108,19 @@ class POSController extends Controller
         }
 
         if (! empty($data['email'])) {
-            $exists = DB::table('customers')->where('email', $data['email'])->exists();
+            $exists = BusinessData::table('customers')->where('email', $data['email'])->exists();
             if ($exists) {
                 return response()->json(['errors' => ['email' => ['Email is already in use by another customer']]], 422);
             }
         }
         if (! empty($data['phone'])) {
-            $exists = DB::table('customers')->where('phone', $data['phone'])->exists();
+            $exists = BusinessData::table('customers')->where('phone', $data['phone'])->exists();
             if ($exists) {
                 return response()->json(['errors' => ['phone' => ['Phone is already in use by another customer']]], 422);
             }
         }
 
-        $id = DB::table('customers')->insertGetId([
+        $id = BusinessData::table('customers')->insertGetId(BusinessData::attributes([
             'name' => $data['name'],
             'phone' => $data['phone'] ?? null,
             'email' => $data['email'] ?? null,
@@ -129,9 +130,9 @@ class POSController extends Controller
             'balance' => 0,
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ]));
 
-        $customer = DB::table('customers')->where('id', $id)->first();
+        $customer = BusinessData::table('customers')->where('id', $id)->first();
 
         return response()->json(['customer' => $customer]);
     }
@@ -144,7 +145,7 @@ class POSController extends Controller
         }
 
         try {
-            $product = DB::table('products')->where('barcode', $barcode)->orWhere('sku', $barcode)->first();
+            $product = BusinessData::table('products')->where('barcode', $barcode)->orWhere('sku', $barcode)->first();
         } catch (\Exception $e) {
             return response()->json(['error' => 'Products table not found or query failed', 'message' => $e->getMessage()], 500);
         }
@@ -182,6 +183,12 @@ class POSController extends Controller
 
         $cart = $data['cart'];
 
+        foreach ($cart as $item) {
+            if (! Product::whereKey($item['product_id'])->exists()) {
+                return response()->json(['error' => 'A product is unavailable in this business'], 422);
+            }
+        }
+
         // ✅ VALIDATE NO LOSS SALES
         $priceValidation = $this->validateNoPricingLosses($cart, $data);
         if (! $priceValidation['valid']) {
@@ -194,6 +201,11 @@ class POSController extends Controller
 
         if (! $isMixed && ! in_array($payment, $allowedPayments, true)) {
             return response()->json(['error' => 'Unsupported payment method'], 422);
+        }
+
+        $customerId = $data['customer_id'] ?? null;
+        if ($customerId && ! BusinessData::table('customers')->where('id', $customerId)->exists()) {
+            return response()->json(['error' => 'Customer not found in this business'], 422);
         }
 
         $paymentType = $isMixed ? 'mixed' : $payment;
@@ -218,14 +230,13 @@ class POSController extends Controller
 
             $saleStatus = 'completed';
             $creditPortion = 0.0;
-            $customerId = $data['customer_id'] ?? null;
-
             if ($isMixed) {
                 $sumParts = 0.0;
                 foreach ($data['payment_parts'] as $p) {
                     $method = $p['method'] ?? null;
                     $amt = (float) ($p['amount'] ?? 0);
                     if (! in_array($method, $allowedPayments, true)) {
+                        DB::rollBack();
                         return response()->json(['error' => 'Unsupported payment method in parts'], 422);
                     }
                     $sumParts += $amt;
@@ -233,6 +244,7 @@ class POSController extends Controller
                 }
 
                 if (abs($sumParts - $total) > 0.01) {
+                    DB::rollBack();
                     return response()->json(['error' => 'Sum of payment parts does not equal total'], 422);
                 }
             } else {
@@ -243,20 +255,22 @@ class POSController extends Controller
 
             if ($creditPortion > 0) {
                 if (! $customerId) {
+                    DB::rollBack();
                     return response()->json(['error' => 'customer_id is required for credit sales'], 422);
                 }
 
                 $outstanding = 0;
                 if (Schema::hasTable('customers') && Schema::hasColumn('customers', 'balance')) {
-                    $outstanding = (float) DB::table('customers')->where('id', $customerId)->value('balance') ?: 0;
+                    $outstanding = (float) BusinessData::table('customers')->where('id', $customerId)->value('balance') ?: 0;
                 }
 
                 $creditLimit = (float) env('DEFAULT_CREDIT_LIMIT', 500.0);
                 if (Schema::hasTable('customers') && Schema::hasColumn('customers', 'credit_limit')) {
-                    $creditLimit = (float) DB::table('customers')->where('id', $customerId)->value('credit_limit') ?: $creditLimit;
+                    $creditLimit = (float) BusinessData::table('customers')->where('id', $customerId)->value('credit_limit') ?: $creditLimit;
                 }
 
                 if (($outstanding + $creditPortion) > $creditLimit) {
+                    DB::rollBack();
                     return response()->json(['error' => 'Customer credit limit exceeded'], 422);
                 }
 
@@ -275,22 +289,22 @@ class POSController extends Controller
             if (Schema::hasTable('sale_payments')) {
                 if ($isMixed) {
                     foreach ($data['payment_parts'] as $p) {
-                        DB::table('sale_payments')->insert([
+                        BusinessData::table('sale_payments')->insert(BusinessData::attributes([
                             'sale_id' => $sale->id,
                             'method' => $p['method'] ?? null,
                             'amount' => (float)($p['amount'] ?? 0),
                             'created_at' => now(),
                             'updated_at' => now(),
-                        ]);
+                        ]));
                     }
                 } else {
-                    DB::table('sale_payments')->insert([
+                    BusinessData::table('sale_payments')->insert(BusinessData::attributes([
                         'sale_id' => $sale->id,
                         'method' => $payment,
                         'amount' => $total,
                         'created_at' => now(),
                         'updated_at' => now(),
-                    ]);
+                    ]));
                 }
             }
 
@@ -315,18 +329,18 @@ class POSController extends Controller
                 elseif (Schema::hasColumn('products', 'qty')) $stockCol = 'qty';
 
                 if ($stockCol) {
-                    $currentQty = (int) DB::table('products')->where('id', $product->id)->value($stockCol);
+                    $currentQty = (int) BusinessData::table('products')->where('id', $product->id)->value($stockCol);
                     $requested = (int)$item['qty'];
                     if ($requested > $currentQty) {
                         DB::rollBack();
                         return response()->json(['error' => 'Insufficient stock'], 422);
                     }
-                    DB::table('products')->where('id', $product->id)->decrement($stockCol, $requested);
+                    BusinessData::table('products')->where('id', $product->id)->decrement($stockCol, $requested);
                 }
             }
 
             if ($creditPortion > 0 && $customerId && Schema::hasTable('customer_credits')) {
-                DB::table('customer_credits')->insertGetId([
+                BusinessData::table('customer_credits')->insertGetId(BusinessData::attributes([
                     'customer_id' => $customerId,
                     'sale_id' => $sale->id,
                     'amount' => $creditPortion,
@@ -335,10 +349,10 @@ class POSController extends Controller
                     'created_by' => auth()->id() ?? null,
                     'created_at' => now(),
                     'updated_at' => now(),
-                ]);
+                ]));
 
                 if (Schema::hasTable('customers') && Schema::hasColumn('customers', 'balance')) {
-                    DB::table('customers')->where('id', $customerId)->increment('balance', $creditPortion);
+                    BusinessData::table('customers')->where('id', $customerId)->increment('balance', $creditPortion);
                 }
             }
 

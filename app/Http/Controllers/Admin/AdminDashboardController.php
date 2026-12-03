@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Services\DashboardService;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use App\Support\BusinessData;
 
 class AdminDashboardController extends Controller
 {
@@ -35,15 +35,15 @@ class AdminDashboardController extends Controller
 
         if (Schema::hasTable('sale_items')) {
 
-            $lineItemRevenue = (float) DB::table('sale_items')
+            $lineItemRevenue = (float) BusinessData::table('sale_items')
                 ->whereNotNull('price')
                 ->whereNotNull('qty')
                 ->selectRaw('COALESCE(SUM(qty * price),0) as revenue')
                 ->value('revenue');
 
-            $lineItemCogs = (float) DB::table('sale_items')
+            $lineItemCogs = (float) BusinessData::table('sale_items')
                 ->whereNotNull('qty')
-                ->selectRaw('COALESCE(SUM(qty * GREATEST(COALESCE(cost_per_unit,0),0)),0) as cogs')
+                ->selectRaw('COALESCE(SUM(qty * CASE WHEN COALESCE(cost_per_unit,0) > 0 THEN cost_per_unit ELSE 0 END),0) as cogs')
                 ->value('cogs');
 
             $grossProfit = $lineItemRevenue - $lineItemCogs;
@@ -57,11 +57,11 @@ class AdminDashboardController extends Controller
 
         if (Schema::hasTable('customers') && Schema::hasColumn('customers', 'balance')) {
 
-            $outstandingCredits = (float) DB::table('customers')->sum('balance');
+            $outstandingCredits = (float) BusinessData::table('customers')->sum('balance');
 
         } elseif (Schema::hasTable('customer_credits')) {
 
-            $outstandingCredits = (float) DB::table('customer_credits')
+            $outstandingCredits = (float) BusinessData::table('customer_credits')
                 ->where('paid', false)
                 ->sum('amount');
         }

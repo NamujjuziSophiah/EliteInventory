@@ -4,12 +4,14 @@ This is a lightweight QA plan to validate critical flows and ensure mobile usabi
 
 Automated tests (PHPUnit)
 - Unit tests: models (balance calculations), policies (role checks).
-- Feature tests: POS checkout reduces stock and creates sale, customer credit creation and settlement, admin user deletion frees role.
+- Feature tests: business registration and isolation, POS checkout reduces stock and creates sale, customer credit creation and settlement, admin user deletion.
 
 Manual QA checklist
 - Authentication
-  - Register as each role (verify single-user-per-role behavior) and confirm role selection disabled when taken.
-  - Login/logout flows and session timeout checks.
+  - Register two businesses and verify each owner sees only their own records.
+  - Create multiple cashiers in one business and verify staff belong to the correct workspace.
+  - Confirm mismatched registration passwords are rejected.
+  - Verify logout and session expiry on browser close.
 
 - POS
   - Scan barcode via input; verify product lookup returns correct product.

@@ -24,6 +24,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'business_id',
     ];
 
     /**
@@ -70,5 +71,10 @@ class User extends Authenticatable
     public function isCashier()
     {
         return $this->role === 'cashier';
+    }
+
+    public function business()
+    {
+        return $this->belongsTo(Business::class);
     }
 }

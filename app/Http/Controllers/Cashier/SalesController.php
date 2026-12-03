@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use App\Models\Sale;
 use App\Models\Product;
+use App\Support\BusinessData;
 
 class SalesController extends Controller
 {
@@ -43,11 +44,11 @@ class SalesController extends Controller
         $credit = null;
         $customerBalance = null;
         if (Schema::hasTable('customer_credits')) {
-            $credit = DB::table('customer_credits')->where('sale_id', $sale->id)->first();
+            $credit = BusinessData::table('customer_credits')->where('sale_id', $sale->id)->first();
         }
 
         if ($sale->customer_id && Schema::hasTable('customers') && Schema::hasColumn('customers', 'balance')) {
-            $customerBalance = DB::table('customers')->where('id', $sale->customer_id)->value('balance');
+            $customerBalance = BusinessData::table('customers')->where('id', $sale->customer_id)->value('balance');
         }
 
         // If this is an AJAX request (receipt modal), return a partial without layout
@@ -85,7 +86,7 @@ class SalesController extends Controller
                 elseif (Schema::hasColumn('products', 'qty')) $stockCol = 'qty';
 
                 if ($stockCol) {
-                    DB::table('products')->where('id', $product->id)->increment($stockCol, (int)$it->qty);
+                    BusinessData::table('products')->where('id', $product->id)->increment($stockCol, (int)$it->qty);
                 }
             }
 

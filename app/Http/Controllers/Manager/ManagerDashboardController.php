@@ -10,6 +10,7 @@ use App\Models\Sale;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Supplier;
+use App\Support\BusinessData;
 
 class ManagerDashboardController extends Controller
 {
@@ -20,7 +21,7 @@ class ManagerDashboardController extends Controller
     {
         // total products
         $totalProducts = Schema::hasTable('products') 
-            ? DB::table('products')->count() 
+            ? BusinessData::table('products')->count()
             : 0;
 
         // detect stock column
@@ -35,12 +36,12 @@ class ManagerDashboardController extends Controller
         $lowStock = collect();
         $overStock = collect();
         if ($stockColumn) {
-            $lowStock = DB::table('products')
+            $lowStock = BusinessData::table('products')
                 ->where($stockColumn, '<', self::LOW_STOCK_THRESHOLD)
                 ->limit(10)
                 ->get();
 
-            $overStock = DB::table('products')
+            $overStock = BusinessData::table('products')
                 ->where($stockColumn, '>=', self::OVERSTOCK_THRESHOLD)
                 ->limit(10)
                 ->get();
@@ -60,7 +61,7 @@ class ManagerDashboardController extends Controller
         // recent restocks
         $recentRestocks = collect();
         if (Schema::hasTable('purchases')) {
-            $recentRestocks = DB::table('purchases')
+            $recentRestocks = BusinessData::table('purchases')
                 ->leftJoin('suppliers', 'purchases.supplier_id', '=', 'suppliers.id')
                 ->select('purchases.*', 'suppliers.name as supplier_name')
                 ->orderBy('purchases.created_at', 'desc')
@@ -71,7 +72,7 @@ class ManagerDashboardController extends Controller
         // supplier spend (top 5)
         $supplierSpend = collect();
         if (Schema::hasTable('purchases') && Schema::hasTable('suppliers')) {
-            $supplierSpend = DB::table('purchases')
+            $supplierSpend = BusinessData::table('purchases')
                 ->leftJoin('suppliers', 'purchases.supplier_id', '=', 'suppliers.id')
                 ->select('supplier_id', 'suppliers.name as supplier_name', DB::raw('SUM(total) as total_spend'))
                 ->groupBy('supplier_id', 'suppliers.name')
@@ -107,11 +108,11 @@ class ManagerDashboardController extends Controller
         $lowStockCount = 0;
         $overStockCount = 0;
         if ($stockColumn) {
-            $lowStockCount = DB::table('products')
+            $lowStockCount = BusinessData::table('products')
                 ->where($stockColumn, '<', self::LOW_STOCK_THRESHOLD)
                 ->count();
 
-            $overStockCount = DB::table('products')
+            $overStockCount = BusinessData::table('products')
                 ->where($stockColumn, '>=', self::OVERSTOCK_THRESHOLD)
                 ->count();
         }

@@ -81,16 +81,11 @@ Route::get('storage/{path}', function ($path) {
     return redirect()->route('storage.files.show', ['path' => $path]);
 })->where('path', '.*');
 
-use App\Http\Controllers\RolesController;
-
-// Return taken roles for registration UI
-Route::get('/roles/taken', [RolesController::class, 'taken'])->name('roles.taken');
-
-// Registration routes (server-side single-role enforcement)
+// Business owners create a workspace during registration.
 use App\Http\Controllers\Auth\RegisterController;
 
 Route::get('/register', [RegisterController::class, 'show'])->name('register');
-Route::post('/register', [RegisterController::class, 'store'])->middleware('single.role.enforcer');
+Route::post('/register', [RegisterController::class, 'store']);
 
 // Login routes
 use App\Http\Controllers\Auth\LoginController;

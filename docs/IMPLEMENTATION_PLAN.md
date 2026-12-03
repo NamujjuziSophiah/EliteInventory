@@ -5,7 +5,8 @@ This document summarizes prioritized tasks and estimates to complete the Retail-
 Priority 1 — Foundation (1-2 days)
 - Run migrations to create new tables (customers, customer_credits, suppliers, supplier_credits, restock_logs, attachments, activity_logs).
 - Install recommended packages: DomPDF, Intervention Image, Maatwebsite Excel.
-- Wire authentication (Laravel Breeze or Jetstream) and ensure registration integrates `single.role.enforcer` middleware.
+- Register each business owner with a dedicated workspace; scope users, inventory, customers, sales, purchases, settings, and reports to that workspace.
+- Let business admins create multiple manager and cashier accounts within their workspace.
 
 Priority 2 — Core features (2-4 days)
 - Implement Product CRUD with images and barcode fields.

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
+use App\Support\BusinessData;
+use Illuminate\Support\Facades\Schema;
 
 class SettingsController extends Controller
 {
@@ -66,29 +68,23 @@ class SettingsController extends Controller
         return redirect()->route('admin.settings.edit')->with('status', 'Settings updated.');
     }
 
-    // Force logout all users by clearing sessions and remember tokens
+    // Revoke database-backed sessions and remembered logins for this business.
     public function forceLogout(Request $request)
     {
-        // Only allow this for admins (route is inside admin middleware)
         $driver = config('session.driver');
 
-        if ($driver === 'file') {
-            $files = glob(storage_path('framework/sessions/*')) ?: [];
-            foreach ($files as $f) {
-                @unlink($f);
-            }
-        } elseif ($driver === 'database') {
-            DB::table(config('session.table', 'sessions'))->truncate();
-        } elseif ($driver === 'redis') {
-            try {
-                \Illuminate\Support\Facades\Redis::connection()->del([config('session.prefix', 'laravel:').'sessions']);
-            } catch (\Throwable $e) {
-                // ignore
-            }
+        $sessionTable = config('session.table', 'sessions');
+        if (
+            $driver === 'database'
+            && Schema::hasTable($sessionTable)
+            && Schema::hasColumn($sessionTable, 'user_id')
+        ) {
+            DB::table($sessionTable)
+                ->whereIn('user_id', BusinessData::table('users')->select('id'))
+                ->delete();
         }
 
-        // Clear remember tokens so 'remember me' won't re-authenticate
-    DB::table('users')->update(['remember_token' => null]);
+        BusinessData::table('users')->update(['remember_token' => null]);
 
         // Record audit log
         try {
@@ -106,6 +102,11 @@ class SettingsController extends Controller
             // don't break the flow if audit logging fails
         }
 
-        return redirect()->route('admin.settings.edit')->with('status', 'All users logged out.');
+        return redirect()->route('admin.settings.edit')->with(
+            'status',
+            $driver === 'database'
+                ? 'Sessions and remembered logins for this business were revoked.'
+                : 'Remembered logins for this business were revoked. Active sessions will expire when closed or timed out.'
+        );
     }
 }

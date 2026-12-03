@@ -6,19 +6,20 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Product;
+use App\Support\BusinessData;
 
 class PurchasesController extends Controller
 {
     public function index()
     {
         // Minimal listing - in full product a purchases model may exist
-        $purchases = DB::table('purchases')->latest()->limit(50)->get();
+        $purchases = BusinessData::table('purchases')->latest()->limit(50)->get();
         return view('manager.purchases.index', compact('purchases'));
     }
 
     public function create()
     {
-        $suppliers = DB::table('suppliers')->orderBy('name')->get();
+        $suppliers = BusinessData::table('suppliers')->orderBy('name')->get();
         // provide products so the restock form can show a product selector instead of free-text id
         $products = Product::orderBy('name')->get(['id','name','cost_price','supplier_id']);
         return view('manager.purchases.create', compact('suppliers','products'));
@@ -41,20 +42,20 @@ class PurchasesController extends Controller
             // Determine supplier: existing or create new
             $supplierId = $request->input('supplier_id');
             if (empty($supplierId) && $request->filled('supplier_new_name')) {
-                $supplierId = DB::table('suppliers')->insertGetId([
+                $supplierId = BusinessData::table('suppliers')->insertGetId(BusinessData::attributes([
                     'name' => $request->input('supplier_new_name'),
                     'notes' => $request->input('supplier_new_contact'),
                     'created_at' => now(),
                     'updated_at' => now(),
-                ]);
+                ]));
             }
 
-            $purchaseId = DB::table('purchases')->insertGetId([
+            $purchaseId = BusinessData::table('purchases')->insertGetId(BusinessData::attributes([
                 'supplier_id' => $supplierId,
                 'total' => 0,
                 'created_at' => now(),
                 'updated_at' => now(),
-            ]);
+            ]));
 
             $total = 0;
             foreach ($data['items'] as $line) {
@@ -67,19 +68,19 @@ class PurchasesController extends Controller
                 $product->cost_price = $line['cost_price'];
                 $product->save();
 
-                DB::table('purchase_items')->insert([
+                BusinessData::table('purchase_items')->insert(BusinessData::attributes([
                     'purchase_id' => $purchaseId,
                     'product_id' => $product->id,
                     'qty' => $line['qty'],
                     'cost_price' => $line['cost_price'],
                     'created_at' => now(),
                     'updated_at' => now(),
-                ]);
+                ]));
 
                 $total += $line['qty'] * $line['cost_price'];
             }
 
-            DB::table('purchases')->where('id', $purchaseId)->update(['total' => $total]);
+            BusinessData::table('purchases')->where('id', $purchaseId)->update(['total' => $total]);
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();

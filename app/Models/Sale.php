@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\BelongsToBusiness;
 
 class Sale extends Model
 {
     use HasFactory;
+    use BelongsToBusiness;
 
     protected $fillable = ['user_id', 'customer_id', 'total', 'payment_type', 'status', 'discount'];
 

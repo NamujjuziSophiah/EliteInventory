@@ -70,6 +70,9 @@
                 <a class="nav-link {{ request()->routeIs('admin.suppliers.*')?'active':'' }}"
                     href="{{ route('admin.suppliers.index') }}">Suppliers</a>
 
+                <a class="nav-link {{ request()->routeIs('admin.users.*')?'active':'' }}"
+                   href="{{ route('admin.users.index') }}">Users</a>
+
             <a class="nav-link {{ request()->routeIs('admin.reports.*')?'active':'' }}"
                href="{{ route('admin.reports.index') }}">Reports</a>
 
@@ -112,6 +115,9 @@
 
                 <a class="nav-link {{ request()->routeIs('admin.suppliers.*')?'active':'' }}"
                     href="{{ route('admin.suppliers.index') }}">Suppliers</a>
+
+                <a class="nav-link {{ request()->routeIs('admin.users.*')?'active':'' }}"
+                   href="{{ route('admin.users.index') }}">Users</a>
 
             <a class="nav-link {{ request()->routeIs('admin.reports.*')?'active':'' }}"
                href="{{ route('admin.reports.index') }}">Reports</a>

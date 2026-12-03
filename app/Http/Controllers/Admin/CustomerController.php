@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Customer;
 use App\Services\DashboardService;
-use Illuminate\Support\Facades\DB;
+use App\Support\BusinessData;
 use Illuminate\Support\Facades\Schema;
 
 class CustomerController extends Controller
@@ -29,7 +29,7 @@ class CustomerController extends Controller
 
         $customerBalance = null;
         if (Schema::hasTable('customers') && Schema::hasColumn('customers', 'balance')) {
-            $customerBalance = DB::table('customers')->where('id', $customer->id)->value('balance');
+            $customerBalance = BusinessData::table('customers')->where('id', $customer->id)->value('balance');
         }
 
         return view('admin.customers.show', compact('customer', 'today', 'customerBalance'));

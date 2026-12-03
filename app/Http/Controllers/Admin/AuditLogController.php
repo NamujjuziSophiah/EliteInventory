@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\AuditLog;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class AuditLogController extends Controller
 {
@@ -33,7 +34,10 @@ class AuditLogController extends Controller
         $logs = $query->orderBy('created_at', 'desc')->paginate(25)->appends($request->query());
 
         $actions = AuditLog::select('action')->distinct()->pluck('action');
-        $users = User::select('id','name')->orderBy('name')->get();
+        $users = User::where('business_id', Auth::user()->business_id)
+            ->select('id','name')
+            ->orderBy('name')
+            ->get();
 
         return view('admin.audit.index', compact('logs','actions','users'));
     }

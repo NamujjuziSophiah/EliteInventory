@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-1. Configure .env — update DB settings. The project currently uses MySQL settings in `.env`.
+1. Configure `.env` for local development. Laravel reads `.env`, not files named `.env.production` or `.env .production`. For production, set environment variables in the host panel or deploy a protected `.env` file using the database hostname supplied by the host. Never commit `.env`; keep `.env.example` as the template.
 
  Generate an application key (if not present)
 
@@ -25,7 +25,7 @@ npm run dev
 php artisan key:generate
 ```
 
-5 Run migrations
+5. Run migrations. Existing records are assigned to an `Existing Business` workspace; new public registrations create a separate business and owner account.
 
 ```powershell
 php artisan migrate
@@ -34,7 +34,7 @@ php artisan migrate
 Run tests
 
 ```powershell
-php artisan test
+php vendor\bin\phpunit
 ```
 
 Files added in this scaffold
@@ -42,13 +42,13 @@ Files added in this scaffold
 - Migrations: customers, customer_credits, suppliers, supplier_credits, restock_logs, attachments, activity_logs, products, sales, sale_items
 - Middleware: EnsureRole, SingleRoleEnforcer, AuditLogMiddleware
 - Controllers: POSController, CustomerCreditController, RolesController
-- Views: Admin/Manager/Cashier dashboard mockups and auth/register view that disables already-taken roles
+- Views: Admin/Manager/Cashier dashboards and business-owner registration
 - Models: Product, Sale, SaleItem, ActivityLog
 - Tests: RoleMiddlewareTest, PosCheckoutTest, CustomerCreditTest
 
 Next recommended tasks
 
-- Integrate authentication scaffolding (Laravel Breeze or Jetstream) and wire the `single.role.enforcer` middleware into registration server-side.
+- Invite or create manager and cashier accounts from the business admin account; business data is scoped to the signed-in user's workspace.
 - Add product/category CRUD, supplier management, and UI wiring for credits/restocks.
 - Add PDF receipts (barryvdh/laravel-dompdf) and image processing (intervention/image).
 

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
+use App\Support\BusinessData;
 use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
 use App\Models\Sale;
@@ -16,11 +17,11 @@ class DashboardService
     public function getTotals(): array
     {
         return [
-            'totalSales' => Schema::hasTable('sales') ? DB::table('sales')->count() : 0,
-            'totalSalesValue' => Schema::hasTable('sales') ? DB::table('sales')->sum('total') : 0,
-            'totalPurchases' => Schema::hasTable('purchases') ? DB::table('purchases')->count() : 0,
-            'totalProducts' => Schema::hasTable('products') ? DB::table('products')->count() : 0,
-            'totalUsers' => Schema::hasTable('users') ? DB::table('users')->count() : 0,
+            'totalSales' => Schema::hasTable('sales') ? BusinessData::table('sales')->count() : 0,
+            'totalSalesValue' => Schema::hasTable('sales') ? BusinessData::table('sales')->sum('total') : 0,
+            'totalPurchases' => Schema::hasTable('purchases') ? BusinessData::table('purchases')->count() : 0,
+            'totalProducts' => Schema::hasTable('products') ? BusinessData::table('products')->count() : 0,
+            'totalUsers' => Schema::hasTable('users') ? BusinessData::table('users')->count() : 0,
         ];
     }
 
@@ -34,14 +35,14 @@ class DashboardService
         $total = 0.0;
         if (Schema::hasTable('sales')) {
             $today = Carbon::today();
-            $query = DB::table('sales')->whereDate('created_at', $today);
+            $query = BusinessData::table('sales')->whereDate('created_at', $today);
             if ($customerId && Schema::hasColumn('sales', 'customer_id')) {
                 $query->where('customer_id', $customerId);
             } elseif ($userId && Schema::hasColumn('sales', 'user_id')) {
                 $query->where('user_id', $userId);
             }
             $count = $query->count();
-            $sumQ = DB::table('sales')->whereDate('created_at', $today);
+            $sumQ = BusinessData::table('sales')->whereDate('created_at', $today);
             if ($customerId && Schema::hasColumn('sales', 'customer_id')) {
                 $sumQ->where('customer_id', $customerId);
             } elseif ($userId && Schema::hasColumn('sales', 'user_id')) {
@@ -61,7 +62,7 @@ class DashboardService
             for ($i = $days - 1; $i >= 0; $i--) {
                 $d = Carbon::today()->subDays($i);
                 $labels[] = $d->format('D');
-                $data[] = (float) DB::table('sales')->whereDate('created_at', $d)->sum('total');
+                $data[] = (float) BusinessData::table('sales')->whereDate('created_at', $d)->sum('total');
             }
         }
         return ['labels' => $labels, 'data' => $data];
@@ -80,20 +81,20 @@ class DashboardService
     {
         $col = $this->detectStockColumn();
         if (! $col) return collect([]);
-        return DB::table('products')->where($col, '<', self::LOW_STOCK_THRESHOLD)->limit($limit)->get();
+        return BusinessData::table('products')->where($col, '<', self::LOW_STOCK_THRESHOLD)->limit($limit)->get();
     }
 
     public function getOverStock(int $limit = 10)
     {
         $col = $this->detectStockColumn();
         if (! $col) return collect([]);
-        return DB::table('products')->where($col, '>=', self::OVERSTOCK_THRESHOLD)->limit($limit)->get();
+        return BusinessData::table('products')->where($col, '>=', self::OVERSTOCK_THRESHOLD)->limit($limit)->get();
     }
 
     public function getRecentRestocks(int $limit = 5)
     {
         if (! Schema::hasTable('purchases')) return collect([]);
-        return DB::table('purchases')
+        return BusinessData::table('purchases')
             ->leftJoin('suppliers', 'purchases.supplier_id', '=', 'suppliers.id')
             ->select('purchases.*', 'suppliers.name as supplier_name')
             ->orderBy('purchases.created_at', 'desc')
@@ -120,14 +121,14 @@ class DashboardService
     public function getSupplierSpend(int $limit = 5)
     {
         if (! Schema::hasTable('purchases') || ! Schema::hasTable('suppliers')) return collect([]);
-        return DB::table('purchases')
+        return BusinessData::table('purchases')
             ->select('supplier_id', DB::raw('SUM(total) as total_spend'))
             ->groupBy('supplier_id')
             ->orderByDesc('total_spend')
             ->limit($limit)
             ->get()
             ->map(function ($row) {
-                $row->supplier_name = DB::table('suppliers')->where('id', $row->supplier_id)->value('name');
+                $row->supplier_name = BusinessData::table('suppliers')->where('id', $row->supplier_id)->value('name');
                 return $row;
             });
     }
@@ -143,7 +144,7 @@ class DashboardService
             return ['labels' => $labels, 'data' => $data];
         }
 
-        $rows = DB::table('sale_items')
+        $rows = BusinessData::table('sale_items')
             ->join('products', 'sale_items.product_id', '=', 'products.id')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
             ->select(DB::raw('COALESCE(categories.name, "Uncategorized") as category_name'), DB::raw('SUM(sale_items.qty * sale_items.price) as revenue'))
@@ -169,7 +170,7 @@ class DashboardService
         $data = [];
         // prefer sale_payments table if available
         if (Schema::hasTable('sale_payments')) {
-            $rows = DB::table('sale_payments')
+            $rows = BusinessData::table('sale_payments')
                 ->select('method', DB::raw('SUM(amount) as total'))
                 ->groupBy('method')
                 ->orderByDesc('total')
@@ -183,7 +184,7 @@ class DashboardService
 
         // fallback: try payments relationship on sales if present
         if (Schema::hasTable('payments')) {
-            $rows = DB::table('payments')
+            $rows = BusinessData::table('payments')
                 ->select('method', DB::raw('SUM(amount) as total'))
                 ->groupBy('method')
                 ->orderByDesc('total')

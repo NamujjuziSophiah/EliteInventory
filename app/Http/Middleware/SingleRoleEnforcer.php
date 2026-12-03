@@ -3,7 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
-use Illuminate\Support\Facades\DB;
+use App\Support\BusinessData;
 
 class SingleRoleEnforcer
 {
@@ -15,7 +15,7 @@ class SingleRoleEnforcer
     {
         $role = $request->input('role');
         if ($role) {
-            $exists = DB::table('users')->where('role', $role)->whereNull('deleted_at')->exists();
+            $exists = BusinessData::table('users')->where('role', $role)->whereNull('deleted_at')->exists();
             if ($exists) {
                 return redirect()->back()->withErrors(['role' => "The selected role ($role) is already assigned."]);
             }

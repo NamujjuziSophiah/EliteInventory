@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PurchaseItem;
 use App\Models\Supplier;
+use App\Models\Concerns\BelongsToBusiness;
 
 class Purchase extends Model
 {
     use HasFactory;
+    use BelongsToBusiness;
 
     protected $guarded = [];
 
