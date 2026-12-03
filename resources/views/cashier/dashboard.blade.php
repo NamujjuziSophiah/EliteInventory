@@ -37,9 +37,14 @@
     <main class="flex-fill p-4">
 
         <!-- HEADER -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="fw-semibold mb-0">Cashier Dashboard</h3>
-            <small class="text-muted">Updated: {{ now()->diffForHumans() }}</small>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div>
+                <h3 class="fw-semibold mb-0">Cashier Dashboard</h3>
+                <small class="text-muted">Updated: {{ now()->diffForHumans() }}</small>
+            </div>
+            <a href="{{ route('cashier.pos') }}" class="btn btn-primary">
+                <i class="fa fa-cash-register me-1"></i> Open Point of Sale
+            </a>
         </div>
 
         @if(!empty($error))

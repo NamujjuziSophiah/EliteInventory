@@ -65,6 +65,13 @@
                                 </ul>
                             </li>
                         @endif
+                        @if(Auth::check() && (Auth::user()->role ?? null) === 'cashier')
+                            <li class="nav-item">
+                                <a class="nav-link text-white" href="{{ route('cashier.pos') }}">
+                                    <i class="fa fa-cash-register me-1"></i> Point of Sale
+                                </a>
+                            </li>
+                        @endif
 
                         <li class="nav-item me-2 d-none d-md-block">
                             <form id="logout-form" action="{{ route('logout') }}" method="POST">

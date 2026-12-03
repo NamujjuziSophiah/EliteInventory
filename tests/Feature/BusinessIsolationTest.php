@@ -17,10 +17,12 @@ class BusinessIsolationTest extends TestCase
         $businessA = Business::create(['name' => 'Business A']);
         $businessB = Business::create(['name' => 'Business B']);
 
+        /** @var User $userA */
         $userA = User::factory()->create([
             'role' => 'admin',
             'business_id' => $businessA->id,
         ]);
+        /** @var User $userB */
         $userB = User::factory()->create([
             'role' => 'admin',
             'business_id' => $businessB->id,
@@ -43,10 +45,12 @@ class BusinessIsolationTest extends TestCase
     {
         $businessA = Business::create(['name' => 'Business A']);
         $businessB = Business::create(['name' => 'Business B']);
+        /** @var User $userA */
         $userA = User::factory()->create([
             'role' => 'admin',
             'business_id' => $businessA->id,
         ]);
+        /** @var User $userB */
         $userB = User::factory()->create([
             'role' => 'admin',
             'business_id' => $businessB->id,
@@ -97,7 +101,7 @@ class BusinessIsolationTest extends TestCase
             'password' => 'secret123',
             'password_confirmation' => 'secret123',
         ])->assertRedirect(route('login'));
-        $this->assertSessionMissing('_old_input');
+        $this->assertFalse(session()->has('_old_input'));
 
         $business = Business::where('name', 'New Business')->firstOrFail();
         $this->assertDatabaseCount('businesses', 2);
@@ -111,6 +115,7 @@ class BusinessIsolationTest extends TestCase
     public function test_admin_can_create_staff_but_cannot_create_another_admin()
     {
         $business = Business::create(['name' => 'Business']);
+        /** @var User $admin */
         $admin = User::factory()->create([
             'role' => 'admin',
             'business_id' => $business->id,
@@ -137,7 +142,7 @@ class BusinessIsolationTest extends TestCase
             'password_confirmation' => 'secret123',
             'role' => 'cashier',
         ])->assertRedirect(route('admin.users.index'));
-        $this->assertSessionMissing('_old_input');
+        $this->assertFalse(session()->has('_old_input'));
 
         $this->assertDatabaseHas('users', [
             'email' => 'cashier@example.test',
@@ -149,10 +154,12 @@ class BusinessIsolationTest extends TestCase
     public function test_admin_cannot_promote_staff_user_to_admin()
     {
         $business = Business::create(['name' => 'Business']);
+        /** @var User $admin */
         $admin = User::factory()->create([
             'role' => 'admin',
             'business_id' => $business->id,
         ]);
+        /** @var User $cashier */
         $cashier = User::factory()->create([
             'role' => 'cashier',
             'business_id' => $business->id,
@@ -172,5 +179,21 @@ class BusinessIsolationTest extends TestCase
             'id' => $cashier->id,
             'role' => 'cashier',
         ]);
+    }
+
+    public function test_cashier_dashboard_has_a_visible_point_of_sale_link()
+    {
+        $business = Business::create(['name' => 'Business']);
+        /** @var User $cashier */
+        $cashier = User::factory()->create([
+            'role' => 'cashier',
+            'business_id' => $business->id,
+        ]);
+
+        $this->actingAs($cashier)
+            ->get(route('cashier.dashboard'))
+            ->assertOk()
+            ->assertSee('Open Point of Sale')
+            ->assertSee(route('cashier.pos'));
     }
 }

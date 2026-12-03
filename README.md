@@ -37,6 +37,16 @@ Run tests
 php vendor\bin\phpunit
 ```
 
+### Seed local POS demo data
+
+This adds five demo products and three demo customers to one existing business workspace. It is restricted to local/testing environments and is safe to run again.
+
+```powershell
+$env:DEMO_POS_BUSINESS_NAME = "kamukamu enterprise"
+php artisan db:seed --class=DemoPosDataSeeder
+Remove-Item Env:DEMO_POS_BUSINESS_NAME
+```
+
 Files added in this scaffold
 
 - Migrations: customers, customer_credits, suppliers, supplier_credits, restock_logs, attachments, activity_logs, products, sales, sale_items
