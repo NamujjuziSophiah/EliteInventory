@@ -27,7 +27,7 @@ class UserManagementController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
-            'role' => 'required|string|in:admin,manager,cashier',
+            'role' => 'required|string|in:manager,cashier',
         ]);
 
         $user = User::create([
@@ -51,16 +51,23 @@ class UserManagementController extends Controller
     {
         $user = $this->businessUsers()->withTrashed()->findOrFail($id);
 
-        $data = $request->validate([
+        $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:6|confirmed',
-            'role' => 'required|string|in:admin,manager,cashier',
-        ]);
+        ];
+
+        if ($user->role !== 'admin') {
+            $rules['role'] = 'required|string|in:manager,cashier';
+        }
+
+        $data = $request->validate($rules);
 
         $user->name = $data['name'];
         $user->email = $data['email'];
-        $user->role = $data['role'];
+        if ($user->role !== 'admin') {
+            $user->role = $data['role'];
+        }
         if (!empty($data['password'])) {
             $user->password = Hash::make($data['password']);
         }

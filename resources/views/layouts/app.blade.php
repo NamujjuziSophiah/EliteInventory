@@ -127,6 +127,18 @@
                 if (v === '1') document.querySelector('.dashboard-app')?.classList.add('sidebar-collapsed');
             }catch(e){}
         })();
+        document.querySelectorAll('[data-toggle-password]').forEach(function(button){
+            button.addEventListener('click', function(){
+                const input = document.getElementById(button.dataset.togglePassword);
+                if (!input) return;
+
+                const visible = input.type === 'password';
+                input.type = visible ? 'text' : 'password';
+                button.textContent = visible ? 'Hide' : 'Show';
+                button.setAttribute('aria-label', (visible ? 'Hide' : 'Show') + ' ' + (input.name === 'password_confirmation' ? 'password confirmation' : 'password'));
+                button.setAttribute('aria-pressed', visible ? 'true' : 'false');
+            });
+        });
     </script>
     @stack('scripts')
 </body>

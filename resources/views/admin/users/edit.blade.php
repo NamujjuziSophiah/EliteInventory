@@ -37,21 +37,30 @@
 
         <div class="mb-3">
             <label class="form-label">Role</label>
-            <select name="role" class="form-control" required>
-                <option value="admin" {{ $user->role==='admin' ? 'selected' : '' }}>Admin</option>
-                <option value="manager" {{ $user->role==='manager' ? 'selected' : '' }}>Manager</option>
-                <option value="cashier" {{ $user->role==='cashier' ? 'selected' : '' }}>Cashier</option>
-            </select>
+            @if ($user->role === 'admin')
+                <input type="text" class="form-control" value="Admin" disabled>
+            @else
+                <select name="role" class="form-control" required>
+                    <option value="manager" {{ old('role', $user->role) === 'manager' ? 'selected' : '' }}>Manager</option>
+                    <option value="cashier" {{ old('role', $user->role) === 'cashier' ? 'selected' : '' }}>Cashier</option>
+                </select>
+            @endif
         </div>
 
         <div class="mb-3">
             <label class="form-label">Password (leave blank to keep current)</label>
-            <input type="password" name="password" class="form-control">
+            <div class="input-group">
+                <input id="edit-user-password" type="password" name="password" class="form-control">
+                <button type="button" class="btn btn-outline-secondary" data-toggle-password="edit-user-password" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
         </div>
 
         <div class="mb-3">
             <label class="form-label">Confirm Password</label>
-            <input type="password" name="password_confirmation" class="form-control">
+            <div class="input-group">
+                <input id="edit-user-password-confirmation" type="password" name="password_confirmation" class="form-control">
+                <button type="button" class="btn btn-outline-secondary" data-toggle-password="edit-user-password-confirmation" aria-label="Show password confirmation" aria-pressed="false">Show</button>
+            </div>
         </div>
 
         <button class="btn btn-primary">Save</button>

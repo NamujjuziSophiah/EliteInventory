@@ -33,21 +33,26 @@
         <div class="mb-3">
             <label class="form-label">Role</label>
             <select name="role" class="form-control" required>
-                <option value="">Choose role</option>
-                <option value="admin">Admin</option>
-                <option value="manager">Manager</option>
-                <option value="cashier">Cashier</option>
+                <option value="">Choose staff role</option>
+                <option value="manager" {{ old('role') === 'manager' ? 'selected' : '' }}>Manager</option>
+                <option value="cashier" {{ old('role') === 'cashier' ? 'selected' : '' }}>Cashier</option>
             </select>
         </div>
 
         <div class="mb-3">
             <label class="form-label">Password</label>
-            <input type="password" name="password" class="form-control" required>
+            <div class="input-group">
+                <input id="create-user-password" type="password" name="password" class="form-control" required>
+                <button type="button" class="btn btn-outline-secondary" data-toggle-password="create-user-password" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
         </div>
 
         <div class="mb-3">
             <label class="form-label">Confirm Password</label>
-            <input type="password" name="password_confirmation" class="form-control" required>
+            <div class="input-group">
+                <input id="create-user-password-confirmation" type="password" name="password_confirmation" class="form-control" required>
+                <button type="button" class="btn btn-outline-secondary" data-toggle-password="create-user-password-confirmation" aria-label="Show password confirmation" aria-pressed="false">Show</button>
+            </div>
         </div>
 
         <button class="btn btn-primary">Create</button>

@@ -12,8 +12,10 @@
         <a href="{{ route('admin.users.create') }}" class="btn btn-primary">Create User</a>
     </div>
 
-    <form method="POST" action="{{ route('admin.users.restore_bulk') }}">
+    <form id="restore-users-form" method="POST" action="{{ route('admin.users.restore_bulk') }}">
         @csrf
+    </form>
+
     <table class="table table-striped">
         <thead>
             <tr>
@@ -31,7 +33,7 @@
             <tr>
                 <td>
                     @if($u->deleted_at)
-                        <input type="checkbox" name="restore_ids[]" value="{{ $u->id }}">
+                        <input type="checkbox" name="restore_ids[]" value="{{ $u->id }}" form="restore-users-form">
                     @endif
                 </td>
                 <td>{{ $u->id }}</td>
@@ -45,7 +47,7 @@
                         <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST" style="display:inline">
                             @csrf
                             @method('DELETE')
-                            <button class="btn btn-sm btn-danger" onclick="return confirm('Delete user?')">Delete</button>
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete user?')">Delete</button>
                         </form>
                     @else
                         <span class="text-muted">Deleted</span>
@@ -57,10 +59,8 @@
     </table>
 
     <div class="mb-3">
-        <button class="btn btn-success" onclick="return confirm('Restore selected users?')">Restore Selected</button>
+        <button type="submit" form="restore-users-form" class="btn btn-success" onclick="return confirm('Restore selected users?')">Restore Selected</button>
     </div>
-
-    </form>
 
     {{ $users->links() }}
     

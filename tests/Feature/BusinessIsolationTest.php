@@ -106,4 +106,69 @@ class BusinessIsolationTest extends TestCase
             'business_id' => $business->id,
         ]);
     }
+
+    public function test_admin_can_create_staff_but_cannot_create_another_admin()
+    {
+        $business = Business::create(['name' => 'Business']);
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'business_id' => $business->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->from('/admin/users/create')
+            ->post('/admin/users', [
+                'name' => 'Another Admin',
+                'email' => 'another-admin@example.test',
+                'password' => 'secret123',
+                'password_confirmation' => 'secret123',
+                'role' => 'admin',
+            ])
+            ->assertRedirect('/admin/users/create')
+            ->assertSessionHasErrors('role');
+
+        $this->assertDatabaseMissing('users', ['email' => 'another-admin@example.test']);
+
+        $this->post('/admin/users', [
+            'name' => 'Cashier',
+            'email' => 'cashier@example.test',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+            'role' => 'cashier',
+        ])->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'cashier@example.test',
+            'role' => 'cashier',
+            'business_id' => $business->id,
+        ]);
+    }
+
+    public function test_admin_cannot_promote_staff_user_to_admin()
+    {
+        $business = Business::create(['name' => 'Business']);
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'business_id' => $business->id,
+        ]);
+        $cashier = User::factory()->create([
+            'role' => 'cashier',
+            'business_id' => $business->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->from('/admin/users/' . $cashier->id . '/edit')
+            ->put('/admin/users/' . $cashier->id, [
+                'name' => $cashier->name,
+                'email' => $cashier->email,
+                'role' => 'admin',
+            ])
+            ->assertRedirect('/admin/users/' . $cashier->id . '/edit')
+            ->assertSessionHasErrors('role');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $cashier->id,
+            'role' => 'cashier',
+        ]);
+    }
 }
