@@ -17,7 +17,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.users.store') }}">
+    <form method="POST" action="{{ route('admin.users.store') }}" autocomplete="off">
         @csrf
 
         <div class="mb-3">
@@ -42,7 +42,7 @@
         <div class="mb-3">
             <label class="form-label">Password</label>
             <div class="input-group">
-                <input id="create-user-password" type="password" name="password" class="form-control" required>
+                <input id="create-user-password" type="password" name="password" class="form-control" autocomplete="new-password" required>
                 <button type="button" class="btn btn-outline-secondary" data-toggle-password="create-user-password" aria-label="Show password" aria-pressed="false">Show</button>
             </div>
         </div>
@@ -50,7 +50,7 @@
         <div class="mb-3">
             <label class="form-label">Confirm Password</label>
             <div class="input-group">
-                <input id="create-user-password-confirmation" type="password" name="password_confirmation" class="form-control" required>
+                <input id="create-user-password-confirmation" type="password" name="password_confirmation" class="form-control" autocomplete="new-password" required>
                 <button type="button" class="btn btn-outline-secondary" data-toggle-password="create-user-password-confirmation" aria-label="Show password confirmation" aria-pressed="false">Show</button>
             </div>
         </div>

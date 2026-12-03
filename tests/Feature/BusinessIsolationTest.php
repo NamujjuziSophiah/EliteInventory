@@ -97,6 +97,7 @@ class BusinessIsolationTest extends TestCase
             'password' => 'secret123',
             'password_confirmation' => 'secret123',
         ])->assertRedirect(route('login'));
+        $this->assertSessionMissing('_old_input');
 
         $business = Business::where('name', 'New Business')->firstOrFail();
         $this->assertDatabaseCount('businesses', 2);
@@ -136,6 +137,7 @@ class BusinessIsolationTest extends TestCase
             'password_confirmation' => 'secret123',
             'role' => 'cashier',
         ])->assertRedirect(route('admin.users.index'));
+        $this->assertSessionMissing('_old_input');
 
         $this->assertDatabaseHas('users', [
             'email' => 'cashier@example.test',

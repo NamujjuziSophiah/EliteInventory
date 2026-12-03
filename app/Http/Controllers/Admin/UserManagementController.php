@@ -18,7 +18,7 @@ class UserManagementController extends Controller
 
     public function create()
     {
-        return view('admin.users.create');
+        return response()->view('admin.users.create')->header('Cache-Control', 'no-store, private');
     }
 
     public function store(Request $request)
@@ -37,6 +37,8 @@ class UserManagementController extends Controller
             'role' => $data['role'],
             'business_id' => Auth::user()->business_id,
         ]);
+
+        $request->session()->forget('_old_input');
 
         return redirect()->route('admin.users.index')->with('status', 'User created.');
     }

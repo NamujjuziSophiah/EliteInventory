@@ -18,7 +18,7 @@
                         </ul>
                     </div>
                 @endif
-                <form method="POST" action="{{ route('register') }}">
+                <form method="POST" action="{{ route('register') }}" autocomplete="off">
                     @csrf
                     <div class="mb-3">
                         <label for="business_name" class="form-label">Business name</label>
@@ -34,11 +34,11 @@
                         </div>
                         <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
-                            <input id="password" name="password" type="password" class="form-control" required aria-label="Password">
+                            <input id="password" name="password" type="password" class="form-control" autocomplete="new-password" required aria-label="Password">
                         </div>
                         <div class="mb-3">
                             <label for="password_confirmation" class="form-label">Confirm Password</label>
-                            <input id="password_confirmation" name="password_confirmation" type="password" class="form-control" required aria-label="Confirm password">
+                            <input id="password_confirmation" name="password_confirmation" type="password" class="form-control" autocomplete="new-password" required aria-label="Confirm password">
                         </div>
 
                     <div class="d-flex justify-content-between align-items-center">

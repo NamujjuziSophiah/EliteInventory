@@ -13,7 +13,7 @@ class RegisterController extends Controller
 {
     public function show()
     {
-        return view('auth.register');
+        return response()->view('auth.register')->header('Cache-Control', 'no-store, private');
     }
 
     public function store(Request $request)
@@ -35,6 +35,8 @@ class RegisterController extends Controller
                 'business_id' => $business->id,
             ]);
         });
+
+        $request->session()->forget('_old_input');
 
         // Do NOT auto-login the user after registration. Instead send them to login.
         return redirect()->route('login')->with('status', 'Registration successful. Please log in to continue.');
