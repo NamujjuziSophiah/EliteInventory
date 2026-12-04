@@ -27,7 +27,7 @@
             <label class="form-label">Unit</label>
             <select name="unit" class="form-select">
                 <option value="">-- select unit --</option>
-                @foreach(['kilograms','litres','metres','bags each','packets','sackets','box','bars'] as $u)
+                @foreach(['kilograms','litres','metres','bags each','packets','sackets','box','bars','bottle'] as $u)
                     <option value="{{ $u }}">{{ ucwords($u) }}</option>
                 @endforeach
             </select>

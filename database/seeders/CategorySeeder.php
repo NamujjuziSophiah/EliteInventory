@@ -4,21 +4,41 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CategorySeeder extends Seeder
 {
     public function run()
     {
         $defaults = [
-            ['name' => 'Beverages', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Groceries', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Electronics', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Household', 'created_at' => now(), 'updated_at' => now()],
-            ['name' => 'Stationery', 'created_at' => now(), 'updated_at' => now()],
+            'Beverages',
+            'Groceries',
+            'Electronics',
+            'Household',
+            'Stationery',
+            'Fresh Produce',
+            'Meat & Seafood',
+            'Personal Care',
+            'Cleaning Supplies',
+            'Snacks & Confectionery',
         ];
 
-        foreach ($defaults as $d) {
-            DB::table('categories')->updateOrInsert(['name' => $d['name']], $d);
+        $businessIds = Schema::hasTable('businesses') && Schema::hasColumn('categories', 'business_id')
+            ? DB::table('businesses')->pluck('id')
+            : collect([null]);
+
+        foreach ($businessIds as $businessId) {
+            foreach ($defaults as $name) {
+                $key = ['name' => $name];
+                $values = ['name' => $name, 'created_at' => now(), 'updated_at' => now()];
+
+                if ($businessId !== null) {
+                    $key['business_id'] = $businessId;
+                    $values['business_id'] = $businessId;
+                }
+
+                DB::table('categories')->updateOrInsert($key, $values);
+            }
         }
     }
 }

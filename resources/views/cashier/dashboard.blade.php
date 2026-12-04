@@ -15,6 +15,10 @@
                 <i class="fa fa-cash-register me-2"></i>Point of Sale
             </a>
 
+            <a class="nav-link" href="{{ route('cashier.products.index') }}">
+                <i class="fa fa-boxes-stacked me-2"></i>Available Products
+            </a>
+
             <a class="nav-link" href="{{ route('cashier.sales.index') }}">
                 <i class="fa fa-clock-rotate-left me-2"></i>Sales History
             </a>
@@ -42,9 +46,14 @@
                 <h3 class="fw-semibold mb-0">Cashier Dashboard</h3>
                 <small class="text-muted">Updated: {{ now()->diffForHumans() }}</small>
             </div>
-            <a href="{{ route('cashier.pos') }}" class="btn btn-primary">
-                <i class="fa fa-cash-register me-1"></i> Open Point of Sale
-            </a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('cashier.products.index') }}" class="btn btn-outline-primary">
+                    <i class="fa fa-boxes-stacked me-1"></i> View Products
+                </a>
+                <a href="{{ route('cashier.pos') }}" class="btn btn-primary">
+                    <i class="fa fa-cash-register me-1"></i> Open Point of Sale
+                </a>
+            </div>
         </div>
 
         @if(!empty($error))

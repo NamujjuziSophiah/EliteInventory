@@ -227,6 +227,7 @@ Route::middleware(['auth'])->group(function () {
     // POS endpoints (cashiers and admins)
     Route::middleware(['ensure.role:cashier|admin'])->prefix('cashier')->group(function () {
         Route::get('/', [POSController::class, 'index'])->name('cashier.pos');
+        Route::get('products', [POSController::class, 'products'])->name('cashier.products.index');
         // Cashier dashboard (retail-friendly) - shows today's sales, quick links and low-stock
         Route::get('dashboard', [CashierDashboardController::class, 'index'])->name('cashier.dashboard');
     // Sales history and receipt reprint for cashiers

@@ -9,6 +9,7 @@ use App\Models\Product;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Log;
 use App\Support\BusinessData;
+use App\Models\Category;
 
 class POSController extends Controller
 {
@@ -53,6 +54,40 @@ class POSController extends Controller
         }
 
         return view('cashier.pos', compact('salesCount','salesTotal','lowStock','customers'));
+    }
+
+    public function products(Request $request)
+    {
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'category_id' => 'nullable|integer',
+        ]);
+
+        $query = Product::with('category')
+            ->where('stock', '>', 0)
+            ->orderBy('name');
+
+        if (Schema::hasColumn('products', 'is_active')) {
+            $query->where('is_active', true);
+        }
+
+        if (! empty($filters['q'])) {
+            $search = trim($filters['q']);
+            $query->where(function ($products) use ($search) {
+                $products->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('sku', 'like', '%' . $search . '%')
+                    ->orWhere('barcode', 'like', '%' . $search . '%');
+            });
+        }
+
+        if (! empty($filters['category_id'])) {
+            $query->where('category_id', $filters['category_id']);
+        }
+
+        $products = $query->paginate(20)->appends($request->query());
+        $categories = Category::orderBy('name')->get();
+
+        return view('cashier.products.index', compact('products', 'categories', 'filters'));
     }
 
     public function search(Request $request)

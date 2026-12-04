@@ -31,7 +31,7 @@
             <label class="form-label">Unit</label>
             <select name="unit" class="form-select">
                 <option value="">-- select unit --</option>
-                @php $units = ['kilograms','litres','metres','bags each','packets','sackets','box','bars']; @endphp
+                @php $units = ['kilograms','litres','metres','bags each','packets','sackets','box','bars','bottle']; @endphp
                 @foreach($units as $u)
                     <option value="{{ $u }}" @if(($product->unit ?? '') == $u) selected @endif>{{ ucwords($u) }}</option>
                 @endforeach

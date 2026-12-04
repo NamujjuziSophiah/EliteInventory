@@ -57,6 +57,7 @@
 
 <div class="d-flex ms-3">
 <a href="{{ route('cashier.dashboard') }}" class="btn btn-sm btn-outline-primary me-2">Dashboard</a>
+<a href="{{ route('cashier.products.index') }}" class="btn btn-sm btn-outline-primary me-2">Available Products</a>
 
 <form id="pos-logout-form" action="{{ route('logout') }}" method="POST" class="d-inline">
 @csrf
