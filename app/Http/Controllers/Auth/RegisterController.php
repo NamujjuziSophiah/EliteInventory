@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use App\Models\Business;
+use App\Services\BusinessStarterProducts;
 
 class RegisterController extends Controller
 {
@@ -34,6 +35,8 @@ class RegisterController extends Controller
                 'role' => 'admin',
                 'business_id' => $business->id,
             ]);
+
+            app(BusinessStarterProducts::class)->seedForBusiness((int) $business->id);
         });
 
         $request->session()->forget('_old_input');

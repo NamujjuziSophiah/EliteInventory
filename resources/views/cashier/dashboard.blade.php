@@ -47,6 +47,11 @@
                 <small class="text-muted">Updated: {{ now()->diffForHumans() }}</small>
             </div>
             <div class="d-flex gap-2">
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="fa fa-arrow-left me-1"></i> Back to Admin Dashboard
+                    </a>
+                @endif
                 <a href="{{ route('cashier.products.index') }}" class="btn btn-outline-primary">
                     <i class="fa fa-boxes-stacked me-1"></i> View Products
                 </a>

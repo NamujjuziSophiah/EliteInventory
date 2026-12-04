@@ -79,6 +79,24 @@ class CashierProductCatalogueTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_cashier_session_id_is_stable_across_authenticated_requests()
+    {
+        $business = Business::create(['name' => 'Store']);
+        /** @var User $cashier */
+        $cashier = User::factory()->create([
+            'role' => 'cashier',
+            'business_id' => $business->id,
+        ]);
+
+        $this->actingAs($cashier);
+        $this->get(route('cashier.products.index'))->assertOk();
+        $sessionId = $this->app['session']->driver()->getId();
+
+        $this->get(route('cashier.products.index'))->assertOk();
+
+        $this->assertSame($sessionId, $this->app['session']->driver()->getId());
+    }
+
     public function test_category_seeder_creates_ten_defaults_for_each_business()
     {
         $business = Business::create(['name' => 'Store']);

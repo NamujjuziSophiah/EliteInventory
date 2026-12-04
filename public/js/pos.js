@@ -263,6 +263,9 @@
             checkoutBtn.disabled = true;
             try {
                 const res = await fetch('/cashier/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken }, body: JSON.stringify(payload) });
+                if (res.status === 419) {
+                    throw new Error('Your session expired. Refresh the page and sign in again. This checkout was rejected before processing.');
+                }
                 const data = await res.json().catch(() => null);
                 if (!res.ok || !data || !data.success) {
                     const validationError = data?.errors ? Object.values(data.errors).flat().find(Boolean) : null;
@@ -308,7 +311,9 @@
                 }
             } catch (e) {
                 console.error('Checkout request failed:', e);
-                alert((e.message || 'Checkout request failed.') + ' Check Sales History before retrying in case the sale was saved.');
+                const message = e.message || 'Checkout request failed.';
+                const isSessionExpired = message.startsWith('Your session expired.');
+                alert(message + (isSessionExpired ? '' : ' Check Sales History before retrying in case the sale was saved.'));
             } finally {
                 checkoutBtn.disabled = false;
             }

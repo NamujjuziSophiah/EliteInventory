@@ -151,6 +151,12 @@ body.dark-mode{
 
             <div class="d-flex align-items-center gap-3 ms-auto">
 
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fa fa-arrow-left me-1"></i> Back to Admin Dashboard
+                    </a>
+                @endif
+
                 <!-- DARK MODE -->
                 <button class="btn btn-outline-secondary btn-sm" onclick="toggleDarkMode()">
                     🌙

@@ -39,110 +39,33 @@ class DemoPosDataSeeder extends Seeder
         $now = now();
 
         DB::transaction(function () use ($businessId, $now) {
-            $products = [
-                [
-                    'name' => 'Demo Bottled Water 500ml',
-                    'sku' => 'DEMO-WATER-500',
-                    'barcode' => '2900000000013',
-                    'description' => 'POS demo product',
-                    'cost_price' => 700,
-                    'selling_price' => 1000,
-                    'stock' => 25,
-                    'quantity' => 25,
-                    'unit' => 'bottle',
-                    'is_active' => true,
-                ],
-                [
-                    'name' => 'Demo Orange Drink 500ml',
-                    'sku' => 'DEMO-DRINK-500',
-                    'barcode' => '2900000000020',
-                    'description' => 'POS demo product',
-                    'cost_price' => 1200,
-                    'selling_price' => 1800,
-                    'stock' => 16,
-                    'quantity' => 16,
-                    'unit' => 'bottle',
-                    'is_active' => true,
-                ],
-                [
-                    'name' => 'Demo Rice 1kg',
-                    'sku' => 'DEMO-RICE-1KG',
-                    'barcode' => '2900000000037',
-                    'description' => 'POS demo product',
-                    'cost_price' => 2800,
-                    'selling_price' => 3500,
-                    'stock' => 10,
-                    'quantity' => 10,
-                    'unit' => 'pack',
-                    'is_active' => true,
-                ],
-                [
-                    'name' => 'Demo Bread Loaf',
-                    'sku' => 'DEMO-BREAD-LOAF',
-                    'barcode' => '2900000000044',
-                    'description' => 'POS demo product',
-                    'cost_price' => 1800,
-                    'selling_price' => 2500,
-                    'stock' => 12,
-                    'quantity' => 12,
-                    'unit' => 'loaf',
-                    'is_active' => true,
-                ],
-                [
-                    'name' => 'Demo Soap Bar',
-                    'sku' => 'DEMO-SOAP-BAR',
-                    'barcode' => '2900000000051',
-                    'description' => 'POS demo product',
-                    'cost_price' => 900,
-                    'selling_price' => 1300,
-                    'stock' => 20,
-                    'quantity' => 20,
-                    'unit' => 'bar',
-                    'is_active' => true,
-                ],
-            ];
-
-            foreach ($products as $product) {
-                $values = array_intersect_key(
-                    array_merge($product, [
-                        'business_id' => $businessId,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]),
-                    array_flip(Schema::getColumnListing('products'))
-                );
-
-                DB::table('products')->updateOrInsert(
-                    ['business_id' => $businessId, 'sku' => $product['sku']],
-                    $values
-                );
-            }
+            app(\App\Services\BusinessStarterProducts::class)->seedForBusiness((int) $businessId);
 
             $customers = [
                 [
-                    'name' => 'Amina Demo Customer',
+                    'name' => 'Amina Customer',
                     'phone' => '+256700000101',
-                    'email' => 'amina.demo@example.test',
+                    'email' => 'amina@example.test',
                 ],
                 [
-                    'name' => 'Robert Demo Customer',
+                    'name' => 'Robert Customer',
                     'phone' => '+256700000102',
-                    'email' => 'robert.demo@example.test',
+                    'email' => 'robert@example.test',
                 ],
                 [
-                    'name' => 'Grace Demo Customer',
+                    'name' => 'Grace Customer',
                     'phone' => '+256700000103',
-                    'email' => 'grace.demo@example.test',
+                    'email' => 'grace@example.test',
                 ],
             ];
 
             foreach ($customers as $customer) {
                 $values = array_intersect_key(
                     array_merge($customer, [
-                        'address' => 'POS demo address',
+                        'address' => 'POS sample address',
                         'credit_limit' => 100000,
                         'balance' => 0,
-                        'notes' => 'Demo record for POS testing',
+                        'notes' => 'Sample customer for POS testing',
                         'business_id' => $businessId,
                         'created_at' => $now,
                         'updated_at' => $now,
