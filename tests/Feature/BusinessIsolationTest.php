@@ -166,6 +166,14 @@ class BusinessIsolationTest extends TestCase
             'name' => 'Bottled Water 500ml',
             'sku' => 'WATER-500-B' . $business->getKey(),
         ]);
+        $this->assertSame(
+            10,
+            DB::table('categories')->where('business_id', $business->getKey())->count()
+        );
+        $this->assertDatabaseHas('categories', [
+            'business_id' => $business->getKey(),
+            'name' => 'Beverages',
+        ]);
 
         $owner = User::where('email', 'owner@example.test')->firstOrFail();
         $this->actingAs($owner)
@@ -173,6 +181,14 @@ class BusinessIsolationTest extends TestCase
             ->assertOk()
             ->assertSee('Bottled Water 500ml')
             ->assertDontSee('Existing Business Stock');
+
+        $this->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertSee('Beverages');
+
+        $this->get(route('admin.products.create'))
+            ->assertOk()
+            ->assertSee('Beverages');
     }
 
     public function test_admin_can_create_staff_but_cannot_create_another_admin()

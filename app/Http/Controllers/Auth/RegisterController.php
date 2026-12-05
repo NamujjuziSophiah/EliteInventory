@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use App\Models\Business;
+use App\Services\BusinessStarterCategories;
 use App\Services\BusinessStarterProducts;
 
 class RegisterController extends Controller
@@ -36,6 +37,7 @@ class RegisterController extends Controller
                 'business_id' => $business->id,
             ]);
 
+            app(BusinessStarterCategories::class)->seedForBusiness((int) $business->id);
             app(BusinessStarterProducts::class)->seedForBusiness((int) $business->id);
         });
 
