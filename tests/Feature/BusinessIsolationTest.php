@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Business;
 use App\Models\Product;
+use App\Models\Sale;
 use App\Models\User;
 use App\Services\BusinessStarterProducts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -143,6 +144,7 @@ class BusinessIsolationTest extends TestCase
 
         $this->post('/register', [
             'business_name' => 'New Business',
+            'business_phone' => '+256700123456',
             'name' => 'Business Owner',
             'email' => 'owner@example.test',
             'password' => 'secret123',
@@ -156,6 +158,10 @@ class BusinessIsolationTest extends TestCase
             'email' => 'owner@example.test',
             'role' => 'admin',
             'business_id' => $business->getKey(),
+        ]);
+        $this->assertDatabaseHas('businesses', [
+            'id' => $business->getKey(),
+            'phone' => '+256700123456',
         ]);
         $this->assertSame(
             5,
@@ -189,6 +195,15 @@ class BusinessIsolationTest extends TestCase
         $this->get(route('admin.products.create'))
             ->assertOk()
             ->assertSee('Beverages');
+
+        $sale = Sale::create([
+            'user_id' => $owner->getKey(),
+            'total' => 0,
+        ]);
+
+        $this->get(route('cashier.sales.show', ['id' => $sale->getKey()]))
+            ->assertOk()
+            ->assertSee('+256700123456');
     }
 
     public function test_admin_can_create_staff_but_cannot_create_another_admin()

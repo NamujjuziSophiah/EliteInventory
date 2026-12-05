@@ -28,6 +28,11 @@ class Sale extends Model
         return $this->belongsTo(\App\Models\Customer::class, 'customer_id');
     }
 
+    public function business()
+    {
+        return $this->belongsTo(Business::class);
+    }
+
     public function payments()
     {
         return $this->hasMany(\App\Models\SalePayment::class, 'sale_id');

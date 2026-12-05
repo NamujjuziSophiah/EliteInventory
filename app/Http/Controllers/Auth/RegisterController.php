@@ -22,13 +22,17 @@ class RegisterController extends Controller
     {
         $data = $request->validate([
             'business_name' => 'required|string|max:255',
+            'business_phone' => 'nullable|string|max:50',
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
         ]);
 
         DB::transaction(function () use ($data) {
-            $business = Business::create(['name' => $data['business_name']]);
+            $business = Business::create([
+                'name' => $data['business_name'],
+                'phone' => $data['business_phone'] ?? null,
+            ]);
             User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],

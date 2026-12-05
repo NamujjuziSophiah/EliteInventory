@@ -14,9 +14,12 @@
 
     <!-- COMPANY HEADER -->
     <div class="text-center mb-2">
-        <h4 class="mb-0 fw-bold">ELITE RETAIL SHOP</h4>
+        <h4 class="mb-0 fw-bold">{{ optional($sale->business)->name ?: config('app.name', 'Store') }}</h4>
         <small class="text-muted">{{ config('app.address','') }}</small>
-        <div class="small">Tel: {{ config('app.phone','') }}</div>
+        @php($businessPhone = optional($sale->business)->phone ?: config('app.phone'))
+        @if($businessPhone)
+            <div class="small">Tel: {{ $businessPhone }}</div>
+        @endif
         <hr class="my-2">
     </div>
 

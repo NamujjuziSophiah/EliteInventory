@@ -13,8 +13,12 @@
     <div class="card p-3" id="receiptContent">
         <div class="row mb-2">
             <div class="col-8">
-                <h5 class="mb-0">{{ config('app.name', 'Store') }}</h5>
+                <h5 class="mb-0">{{ optional($sale->business)->name ?: config('app.name', 'Store') }}</h5>
                 <small class="text-muted">{{ config('app.address', '') }}</small>
+                @php($businessPhone = optional($sale->business)->phone ?: config('app.phone'))
+                @if($businessPhone)
+                    <div class="small">Tel: {{ $businessPhone }}</div>
+                @endif
             </div>
             <div class="col-4 text-end">
                 <div><strong>Receipt #</strong> {{ $sale->id }}</div>

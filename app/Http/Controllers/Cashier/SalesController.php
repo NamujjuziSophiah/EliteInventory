@@ -29,7 +29,7 @@ class SalesController extends Controller
     // Show a single sale (receipt view) — reprintable
     public function show(Request $request, $id)
     {
-    $sale = Sale::with('items.product','customer','payments')->findOrFail($id);
+    $sale = Sale::with('items.product','customer','payments','business')->findOrFail($id);
 
         // authorization: cashiers can only view their own sales unless admin
         $user = auth()->user();

@@ -25,6 +25,10 @@
                         <input id="business_name" name="business_name" class="form-control" value="{{ old('business_name') }}" required aria-label="Business name">
                     </div>
                     <div class="mb-3">
+                        <label for="business_phone" class="form-label">Business phone <span class="text-muted">(optional)</span></label>
+                        <input id="business_phone" name="business_phone" type="tel" class="form-control" value="{{ old('business_phone') }}" aria-label="Business phone">
+                    </div>
+                    <div class="mb-3">
                         <label for="name" class="form-label">Name</label>
                         <input id="name" name="name" class="form-control" value="{{ old('name') }}" required aria-label="Full name">
                     </div>
